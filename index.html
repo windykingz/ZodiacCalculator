@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generation & Zodiac Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin: 20px 0;
+        }
+        
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .select-container {
+            position: relative;
+        }
+        
+        select {
+            appearance: none;
+            background-color: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            width: 180px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            display: none;
+        }
+        
+        .result.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .generation-name, .zodiac-name {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .gen-z { color: #e74c3c; }
+        .gen-alpha { color: #9b59b6; }
+        .millennials { color: #3498db; }
+        .gen-x { color: #2ecc71; }
+        .boomers { color: #f39c12; }
+        .silent { color: #e67e22; }
+        
+        .aries { color: #FF6B6B; }
+        .taurus { color: #4ECDC4; }
+        .gemini { color: #FFD166; }
+        .cancer { color: #6A0572; }
+        .leo { color: #EF5DA8; }
+        .virgo { color: #1A936F; }
+        .libra { color: #6B5B95; }
+        .scorpio { color: #BC243C; }
+        .sagittarius { color: #FF8C42; }
+        .capricorn { color: #3C2A21; }
+        .aquarius { color: #00B4D8; }
+        .pisces { color: #90E0EF; }
+        
+        .time-period, .zodiac-dates {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .description {
+            color: #34495e;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+        
+        .zodiac-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .zodiac-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .zodiac-relationships {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .relationship-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        
+        .relationship-card h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .compatibility {
+            font-weight: bold;
+        }
+        
+        .high { color: #27ae60; }
+        .medium { color: #f39c12; }
+        .low { color: #e74c3c; }
+        
+        .generations-list {
+            margin-top: 40px;
+            text-align: left;
+        }
+        
+        .generations-list h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .generation-item {
+            display: flex;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: transform 0.3s ease;
+        }
+        
+        .generation-item:hover {
+            transform: translateX(5px);
+            background: #eef2f7;
+        }
+        
+        .gen-label {
+            font-weight: bold;
+            min-width: 120px;
+            color: #2c3e50;
+        }
+        
+        .gen-years {
+            color: #7f8c8d;
+            min-width: 150px;
+        }
+        
+        .gen-desc {
+            color: #34495e;
+            flex: 1;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .info {
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            select {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Generation & Zodiac Calculator</h1>
+        <p class="subtitle">Discover your generation and zodiac sign with relationship compatibility</p>
+        
+        <div class="calculator">
+            <div class="input-group">
+              
+              <div class="select-container">
+                    <select id="year">
+                        <option value="">Select Year</option>
+                    </select>
+                </div>
+
+                <div class="select-container">
+                    <select id="month">
+                        <option value="">Select Month</option>
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+                
+                <div class="select-container">
+                    <select id="day">
+                        <option value="">Select Day</option>
+                    </select>
+                </div>
+                
+                
+            </div>
+            
+            <button id="calculate" class="btn">Calculate Generation & Zodiac</button>
+            
+            <div id="result" class="result">
+                <div id="generation-name" class="generation-name"></div>
+                <div id="time-period" class="time-period"></div>
+                <p id="description" class="description"></p>
+                
+                <div class="zodiac-section">
+                    <div id="zodiac-name" class="zodiac-name"></div>
+                    <div id="zodiac-dates" class="zodiac-dates"></div>
+                    
+                    <h4>បើរកមិនឃើញ សុទ្ធតែគូរកម្ម</h4>
+                    <div id="zodiac-relationships" class="zodiac-relationships"></div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const monthSelect = document.getElementById('month');
+            const daySelect = document.getElementById('day');
+            const yearSelect = document.getElementById('year');
+            const calculateBtn = document.getElementById('calculate');
+            const resultDiv = document.getElementById('result');
+            const generationName = document.getElementById('generation-name');
+            const timePeriod = document.getElementById('time-period');
+            const description = document.getElementById('description');
+            const zodiacName = document.getElementById('zodiac-name');
+            const zodiacDates = document.getElementById('zodiac-dates');
+            const zodiacRelationships = document.getElementById('zodiac-relationships');
+            
+            // Populate day dropdown
+            for (let day = 1; day <= 31; day++) {
+                const option = document.createElement('option');
+                option.value = day;
+                option.textContent = day;
+                daySelect.appendChild(option);
+            }
+            
+            // Populate year dropdown with years from 1900 to current year
+            const currentYear = new Date().getFullYear();
+            for (let year = 1990; year <= currentYear; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+            
+            // Generation definitions
+            const generations = [
+                {
+                    name: "Millennials",
+                    class: "millennials",
+                    start: 1981,
+                    end: 1996,
+                    description: "កាលយកប្តី យកប្រពន្ធ? ចេះខ្មាស់ Gen Z អត់"
+                },
+                {
+                    name: "Generation Z",
+                    class: "gen-z",
+                    start: 1997,
+                    end: 2012,
+                    description: "ក្មេងទើបធំសោះ ខ្លះកូនពីរ កូនបី។ Millennials សុំខ្មាសមិនទាន់ស្គាល់អីស្នេហ៍ពិតផង!!"
+                },
+                {
+                    name: "Generation Alpha",
+                    class: "gen-alpha",
+                    start: 2013,
+                    end: currentYear,
+                    description: "មើលតែ Comment តាម Tiktok ទៅ ដឹងហើយ Gen អី!"
+                }
+            ];
+            
+            // Zodiac definitions
+            const zodiacSigns = [
+                {
+                    name: "Capricorn",
+                    class: "capricorn",
+                    startMonth: 12,
+                    startDay: 22,
+                    endMonth: 1,
+                    endDay: 19,
+                    dates: "Dec 22 - Jan 19",
+                    description: "Practical and disciplined, Capricorns are natural leaders who value tradition and hard work."
+                },
+                {
+                    name: "Aquarius",
+                    class: "aquarius",
+                    startMonth: 1,
+                    startDay: 20,
+                    endMonth: 2,
+                    endDay: 18,
+                    dates: "Jan 20 - Feb 18",
+                    description: "Innovative and humanitarian, Aquarians are visionaries who value freedom and originality."
+                },
+                {
+                    name: "Pisces",
+                    class: "pisces",
+                    startMonth: 2,
+                    startDay: 19,
+                    endMonth: 3,
+                    endDay: 20,
+                    dates: "Feb 19 - Mar 20",
+                    description: "Intuitive and compassionate, Pisces are dreamers who connect deeply with others' emotions."
+                },
+                {
+                    name: "Aries",
+                    class: "aries",
+                    startMonth: 3,
+                    startDay: 21,
+                    endMonth: 4,
+                    endDay: 19,
+                    dates: "Mar 21 - Apr 19",
+                    description: "Energetic and courageous, Aries are natural leaders who thrive on challenges and competition."
+                },
+                {
+                    name: "Taurus",
+                    class: "taurus",
+                    startMonth: 4,
+                    startDay: 20,
+                    endMonth: 5,
+                    endDay: 20,
+                    dates: "Apr 20 - May 20",
+                    description: "Reliable and patient, Taurus values stability, comfort, and life's pleasures."
+                },
+                {
+                    name: "Gemini",
+                    class: "gemini",
+                    startMonth: 5,
+                    startDay: 21,
+                    endMonth: 6,
+                    endDay: 20,
+                    dates: "May 21 - Jun 20",
+                    description: "Curious and adaptable, Geminis are social butterflies who love communication and variety."
+                },
+                {
+                    name: "Cancer",
+                    class: "cancer",
+                    startMonth: 6,
+                    startDay: 21,
+                    endMonth: 7,
+                    endDay: 22,
+                    dates: "Jun 21 - Jul 22",
+                    description: "Emotional and nurturing, Cancers value family, home, and close relationships above all."
+                },
+                {
+                    name: "Leo",
+                    class: "leo",
+                    startMonth: 7,
+                    startDay: 23,
+                    endMonth: 8,
+                    endDay: 22,
+                    dates: "Jul 23 - Aug 22",
+                    description: "Confident and generous, Leos are natural entertainers who love being in the spotlight."
+                },
+                {
+                    name: "Virgo",
+                    class: "virgo",
+                    startMonth: 8,
+                    startDay: 23,
+                    endMonth: 9,
+                    endDay: 22,
+                    dates: "Aug 23 - Sep 22",
+                    description: "Analytical and practical, Virgos are detail-oriented helpers who value organization and improvement."
+                },
+                {
+                    name: "Libra",
+                    class: "libra",
+                    startMonth: 9,
+                    startDay: 23,
+                    endMonth: 10,
+                    endDay: 22,
+                    dates: "Sep 23 - Oct 22",
+                    description: "Diplomatic and charming, Libras value harmony, balance, and fairness in all relationships."
+                },
+                {
+                    name: "Scorpio",
+                    class: "scorpio",
+                    startMonth: 10,
+                    startDay: 23,
+                    endMonth: 11,
+                    endDay: 21,
+                    dates: "Oct 23 - Nov 21",
+                    description: "Passionate and resourceful, Scorpios are intense individuals who value truth and transformation."
+                },
+                {
+                    name: "Sagittarius",
+                    class: "sagittarius",
+                    startMonth: 11,
+                    startDay: 22,
+                    endMonth: 12,
+                    endDay: 21,
+                    dates: "Nov 22 - Dec 21",
+                    description: "Optimistic and freedom-loving, Sagittarians are adventurers who seek knowledge and new experiences."
+                }
+            ];
+            
+            // Zodiac compatibility data
+            const zodiacCompatibility = {
+                "Aries": {
+                    compatible: ["Leo", "Sagittarius", "Gemini", "Aquarius"],
+                    neutral: ["Taurus", "Scorpio"],
+                    challenging: ["Cancer", "Capricorn", "Virgo"]
+                },
+                "Taurus": {
+                    compatible: ["Virgo", "Capricorn", "Cancer", "Pisces"],
+                    neutral: ["Scorpio", "Cancer"],
+                    challenging: ["Aries", "Leo", "Aquarius", "Gemini"]
+                },
+                "Gemini": {
+                    compatible: ["Libra", "Aquarius", "Aries", "Leo"],
+                    neutral: ["Virgo", "Pisces"],
+                    challenging: ["Taurus", "Scorpio", "Cancer"]
+                },
+                "Cancer": {
+                    compatible: ["Scorpio", "Pisces", "Taurus", "Virgo"],
+                    neutral: ["Aries", "Libra"],
+                    challenging: ["Capricorn", "Aquarius", "Gemini"]
+                },
+                "Leo": {
+                    compatible: ["Aries", "Sagittarius", "Gemini", "Libra"],
+                    neutral: ["Taurus", "Scorpio"],
+                    challenging: ["Cancer", "Capricorn", "Virgo"]
+                },
+                "Virgo": {
+                    compatible: ["Taurus", "Capricorn", "Cancer", "Scorpio"],
+                    neutral: ["Gemini", "Pisces"],
+                    challenging: ["Aries", "Leo", "Sagittarius"]
+                },
+                "Libra": {
+                    compatible: ["Gemini", "Aquarius", "Leo", "Sagittarius"],
+                    neutral: ["Cancer", "Capricorn"],
+                    challenging: ["Aries", "Scorpio", "Taurus"]
+                },
+                "Scorpio": {
+                    compatible: ["Cancer", "Pisces", "Virgo"],
+                    neutral: ["Leo", "Taurus"],
+                    challenging: ["Aries", "Libra", "Aquarius"]
+                },
+                "Sagittarius": {
+                    compatible: ["Aries", "Leo", "Libra", "Aquarius"],
+                    neutral: ["Virgo", "Pisces"],
+                    challenging: ["Taurus", "Scorpio", "Cancer"]
+                },
+                "Capricorn": {
+                    compatible: ["Taurus", "Virgo", "Cancer", "Pisces"],
+                    neutral: ["Scorpio", "Libra"],
+                    challenging: ["Aries", "Leo", "Gemini"]
+                },
+                "Aquarius": {
+                    compatible: ["Gemini", "Libra", "Sagittarius"],
+                    neutral: ["Cancer", "Capricorn"],
+                    challenging: ["Taurus", "Scorpio", "Pisces"]
+                },
+                "Pisces": {
+                    compatible: ["Cancer", "Scorpio", "Virgo"],
+                    neutral: ["Sagittarius", "Aquarius"],
+                    challenging: ["Aries", "Leo", "Taurus"]
+                }
+            };
+            
+            // Function to determine zodiac sign based on birth date
+            function getZodiacSign(month, day) {
+                for (let sign of zodiacSigns) {
+                    // Check if date falls within the sign's range
+                    if ((month === sign.startMonth && day >= sign.startDay) || 
+                        (month === sign.endMonth && day <= sign.endDay) ||
+                        (sign.startMonth > sign.endMonth && 
+                         ((month === sign.startMonth && day >= sign.startDay) || 
+                          month > sign.startMonth || 
+                          (month === sign.endMonth && day <= sign.endDay)))) {
+                        return sign;
+                    }
+                }
+                return zodiacSigns[0]; // Default to Capricorn if no match found
+            }
+            
+            // Function to create compatibility cards
+            function createCompatibilityCards(zodiacName) {
+                const compatibility = zodiacCompatibility[zodiacName];
+                zodiacRelationships.innerHTML = '';
+                
+                if (!compatibility) return;
+                
+                // Create cards for compatible signs
+                compatibility.compatible.forEach(sign => {
+                    const card = document.createElement('div');
+                    card.className = 'relationship-card';
+                    card.innerHTML = `
+                        <h4>${sign}</h4>
+                        <div class="compatibility high">បាត់មុខអត់បាន</div>
+                    `;
+                    zodiacRelationships.appendChild(card);
+                });
+                
+                // Create cards for neutral signs
+                compatibility.neutral.forEach(sign => {
+                    const card = document.createElement('div');
+                    card.className = 'relationship-card';
+                    card.innerHTML = `
+                        <h4>${sign}</h4>
+                        <div class="compatibility medium">ទៅណាទៅៗ អត់ខ្វល់</div>
+                    `;
+                    zodiacRelationships.appendChild(card);
+                });
+                
+                // Create cards for challenging signs
+                compatibility.challenging.forEach(sign => {
+                    const card = document.createElement('div');
+                    card.className = 'relationship-card';
+                    card.innerHTML = `
+                        <h4>${sign}</h4>
+                        <div class="compatibility low">បើអត់ឈ្លោះគ្នា បាយអត់ឆ្ងាញ់</div>
+                    `;
+                    zodiacRelationships.appendChild(card);
+                });
+            }
+            
+            calculateBtn.addEventListener('click', function() {
+                const selectedMonth = parseInt(monthSelect.value);
+                const selectedDay = parseInt(daySelect.value);
+                const selectedYear = parseInt(yearSelect.value);
+                
+                if (!selectedMonth || !selectedDay || !selectedYear) {
+                    alert('Please select month, day, and year');
+                    return;
+                }
+                
+                // Validate day for selected month
+                const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
+                if (selectedDay > daysInMonth) {
+                    alert(`Invalid day for selected month. ${selectedMonth}/${selectedYear} only has ${daysInMonth} days.`);
+                    return;
+                }
+                
+                // Find the generation based on the selected year
+                let generation = null;
+                for (let gen of generations) {
+                    if (selectedYear >= gen.start && selectedYear <= gen.end) {
+                        generation = gen;
+                        break;
+                    }
+                }
+                
+                // Find the zodiac sign based on the selected date
+                const zodiac = getZodiacSign(selectedMonth, selectedDay);
+                
+                if (generation) {
+                    generationName.textContent = generation.name;
+                    generationName.className = `generation-name ${generation.class}`;
+                    timePeriod.textContent = `${generation.start} - ${generation.end}`;
+                    description.textContent = generation.description;
+                    
+                    // Update zodiac information
+                    zodiacName.textContent = zodiac.name;
+                    zodiacName.className = `zodiac-name ${zodiac.class}`;
+                    zodiacDates.textContent = zodiac.dates;
+                    
+                    // Create compatibility cards
+                    createCompatibilityCards(zodiac.name);
+                    
+                    resultDiv.classList.add('active');
+                } else {
+                    alert('Selected year is outside the defined generation ranges');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
